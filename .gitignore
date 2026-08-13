@@ -1,0 +1,51 @@
+# macOS
+.DS_Store
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Vite
+dist/
+
+# Electron build output
+release/
+
+# QuickDrop server uploads
+mac-app/server/uploads/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Android / Gradle
+**/build/
+**/.gradle/
+local.properties
+
+# Android Studio
+.idea/
+*.iml
+
+# Generated APKs
+*.apk
+*.aab
+
+# Generated macOS installer
+*.dmg
+*.zip
+
+# Temporary / backup files
+*~
+*.tmp
+
+# macOS Finder aliases
+QuickDrop 1.0.0-arm64
+QuickDrop 1.0.0-arm64 alias
+
+# Project metadata / backup files
+**/.DS_Store
+mac-app/package.json.save
