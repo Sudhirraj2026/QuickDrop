@@ -8,6 +8,9 @@ import socket from "../services/socket";
 export default function Home() {
 
     const [history, setHistory] = useState([]);
+    const [androidConnected, setAndroidConnected] = useState(false);
+
+
 
     const addHistory = (file) => {
 
@@ -24,37 +27,77 @@ export default function Home() {
 
     };
 
-    // Android → Mac
     useEffect(() => {
+
+        const handleDeviceStatus = (data) => {
+
+            console.log("📱 Device Status:", data);
+
+            setAndroidConnected(
+                data?.connected === true
+            );
+
+        };
+
+        socket.on(
+            "device-status",
+            handleDeviceStatus
+        );
 
         const handleIncomingFile = (file) => {
 
-            console.log("📥 Incoming File:", file);
+            console.log(
+                "📥 Android → Mac:",
+                file
+            );
 
             addHistory({
-                name: file.fileName,
-                size: file.fileSize,
-                direction: "Received",
+
+                name:
+                    file.fileName ||
+                    file.originalName ||
+                    "Unknown File",
+
+                size:
+                    file.fileSize ||
+                    file.size ||
+                    0,
+
+                direction:
+                    "Received",
+
             });
 
         };
 
-        socket.on("incoming-file", handleIncomingFile);
+        socket.on(
+            "incoming-file",
+            handleIncomingFile
+        );
 
         return () => {
-            socket.off("incoming-file", handleIncomingFile);
+
+            socket.off(
+                "device-status",
+                handleDeviceStatus
+            );
+
+            socket.off(
+                "incoming-file",
+                handleIncomingFile
+            );
+
         };
 
     }, []);
 
     return (
+
         <div className="min-h-screen">
 
             <Navbar />
 
             <main className="max-w-7xl mx-auto px-6 py-8">
-
-                {/* Dashboard Header */}
 
                 <div className="mb-8">
 
@@ -66,28 +109,47 @@ export default function Home() {
                         Securely transfer files between your Mac and Android over the same Wi-Fi network.
                     </p>
 
-                </div>
+                    <div className="mt-4">
 
-                {/* QR + Drop Zone */}
+                        {androidConnected ? (
+
+                            <span className="inline-flex items-center gap-2 bg-green-500/20 text-green-400 px-4 py-2 rounded-lg border border-green-500/30">
+                                🟢 Android Connected
+                            </span>
+
+                        ) : (
+
+                            <span className="inline-flex items-center gap-2 bg-slate-700 text-slate-400 px-4 py-2 rounded-lg border border-slate-600">
+                                ⚪ Android Not Connected
+                            </span>
+
+                        )}
+
+                    </div>
+
+                </div>
 
                 <div className="grid lg:grid-cols-2 gap-8 items-start">
 
                     <QRCard />
 
-                    <DropZone addHistory={addHistory} />
+                    <DropZone
+                        addHistory={addHistory}
+                    />
 
                 </div>
 
-                {/* Transfer History */}
-
                 <div className="mt-8">
 
-                    <TransferHistory history={history} />
+                    <TransferHistory
+                        history={history}
+                    />
 
                 </div>
 
             </main>
 
         </div>
+
     );
 }

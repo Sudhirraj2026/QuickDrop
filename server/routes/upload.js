@@ -8,90 +8,116 @@ const { getIO } = require("../socket");
 const router = express.Router();
 
 // ========================================
-// MAC DOWNLOADS FOLDER
+// QUICKDROP UPLOAD FOLDER
 // ========================================
 
-const downloadsFolder = path.join(
+const uploadsFolder = path.join(
     os.homedir(),
-    "Downloads"
+    "Downloads",
+    "QuickDrop",
+    "uploads"
 );
 
-if (!fs.existsSync(downloadsFolder)) {
-    fs.mkdirSync(downloadsFolder, {
-        recursive: true
-    });
+if (!fs.existsSync(uploadsFolder)) {
+
+    fs.mkdirSync(
+        uploadsFolder,
+        {
+            recursive: true
+        }
+    );
+
 }
 
-console.log("📂 Downloads Folder:", downloadsFolder);
+console.log(
+    "📂 Upload Folder:",
+    uploadsFolder
+);
 
 // ========================================
 // MULTER STORAGE
 // ========================================
 
-const storage = multer.diskStorage({
+const storage =
+    multer.diskStorage({
 
-    destination: (req, file, cb) => {
+        destination: (
+            req,
+            file,
+            cb
+        ) => {
 
-        console.log(
-            "📂 Saving file to:",
-            downloadsFolder
-        );
+            console.log(
+                "📂 Saving file to:",
+                uploadsFolder
+            );
 
-        cb(null, downloadsFolder);
-    },
+            cb(
+                null,
+                uploadsFolder
+            );
 
-    filename: (req, file, cb) => {
+        },
 
-        const originalName = path.basename(
-            file.originalname
-        );
+        filename: (
+            req,
+            file,
+            cb
+        ) => {
 
-        const extension = path.extname(
-            originalName
-        );
+            const originalName =
+                path.basename(
+                    file.originalname
+                );
 
-        const baseName = path.basename(
-            originalName,
-            extension
-        );
+            const extension =
+                path.extname(
+                    originalName
+                );
 
-        let finalName = originalName;
-        let counter = 1;
+            const baseName =
+                path.basename(
+                    originalName,
+                    extension
+                );
 
-        while (
-            fs.existsSync(
-                path.join(
-                    downloadsFolder,
-                    finalName
+            let finalName =
+                originalName;
+
+            let counter = 1;
+
+            while (
+                fs.existsSync(
+                    path.join(
+                        uploadsFolder,
+                        finalName
+                    )
                 )
-            )
-        ) {
+            ) {
 
-            finalName =
-                `${baseName} (${counter})${extension}`;
+                finalName =
+                    `${baseName} (${counter})${extension}`;
 
-            counter++;
+                counter++;
+
+            }
+
+            cb(
+                null,
+                finalName
+            );
+
         }
 
-        console.log(
-            "📝 Final filename:",
-            finalName
-        );
+    });
 
-        cb(null, finalName);
-    }
-});
+const upload =
+    multer({
+        storage
+    });
 
 // ========================================
-// MULTER
-// ========================================
-
-const upload = multer({
-    storage: storage
-});
-
-// ========================================
-// POST /upload
+// ANDROID → MAC
 // ========================================
 
 router.post(
@@ -103,19 +129,17 @@ router.post(
 
             if (!req.file) {
 
-                console.log(
-                    "❌ No file received"
-                );
-
                 return res.status(400).json({
-                    success: false,
-                    message: "No file received"
-                });
-            }
 
-            console.log(
-                "================================="
-            );
+                    success:
+                        false,
+
+                    message:
+                        "No file received"
+
+                });
+
+            }
 
             console.log(
                 "📥 File Received:",
@@ -124,8 +148,7 @@ router.post(
 
             console.log(
                 "📦 Size:",
-                req.file.size,
-                "bytes"
+                req.file.size
             );
 
             console.log(
@@ -133,25 +156,19 @@ router.post(
                 req.file.path
             );
 
-            console.log(
-                "✅ File saved to Mac Downloads"
-            );
-
-            console.log(
-                "================================="
-            );
-
             // ========================================
-            // SOCKET EVENT
+            // SOCKET NOTIFICATION
             // ========================================
 
-            const io = getIO();
+            const io =
+                getIO();
 
             if (io) {
 
                 io.emit(
                     "incoming-file",
                     {
+
                         fileName:
                             req.file.originalname,
 
@@ -165,13 +182,11 @@ router.post(
                             req.file.path,
 
                         location:
-                            "Downloads"
+                            "QuickDrop/uploads"
+
                     }
                 );
 
-                console.log(
-                    "📤 Incoming File Event Sent"
-                );
             }
 
             // ========================================
@@ -180,7 +195,8 @@ router.post(
 
             return res.json({
 
-                success: true,
+                success:
+                    true,
 
                 filename:
                     req.file.filename,
@@ -189,10 +205,11 @@ router.post(
                     req.file.originalname,
 
                 location:
-                    "Downloads",
+                    "QuickDrop/uploads",
 
                 path:
                     req.file.path
+
             });
 
         } catch (error) {
@@ -204,12 +221,16 @@ router.post(
 
             return res.status(500).json({
 
-                success: false,
+                success:
+                    false,
 
                 message:
                     error.message
+
             });
+
         }
+
     }
 );
 

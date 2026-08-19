@@ -49,3 +49,10 @@ QuickDrop 1.0.0-arm64 alias
 # Project metadata / backup files
 **/.DS_Store
 mac-app/package.json.save
+
+# Local backup files/folders
+backup_*/
+quickdrop_backup_*/
+*.backup
+*.backup-final
+*.before-auto-server-fix

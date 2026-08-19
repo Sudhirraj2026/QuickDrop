@@ -20,14 +20,19 @@ export default function DropZone({ addHistory }) {
     setProgress(0);
 
     const formData = new FormData();
+
+    // IMPORTANT:
+    // This upload is coming from Mac.
+    formData.append("deviceType", "mac");
     formData.append("file", file);
 
     try {
 
-      const res = await api.post("/upload", formData, {
+      const res = await api.post("/upload/mac", formData, {
 
         headers: {
           "Content-Type": "multipart/form-data",
+          "X-QuickDrop-Device": "mac",
         },
 
         onUploadProgress: (event) => {

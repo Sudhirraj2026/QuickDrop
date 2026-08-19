@@ -5,16 +5,14 @@
   "description": "QuickDrop - Secure file transfer between Mac and Android",
   "type": "module",
   "main": "electron.js",
-
   "scripts": {
     "dev": "vite",
     "electron": "electron .",
     "build": "vite build",
-    "electron:build": "npm run build && electron-builder",
+    "electron:build": "npm run build && electron-builder --mac",
     "lint": "oxlint",
     "preview": "vite preview"
   },
-
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "axios": "^1.18.1",
@@ -24,7 +22,6 @@
     "socket.io-client": "^4.8.3",
     "tailwindcss": "^4.3.3"
   },
-
   "devDependencies": {
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
@@ -34,28 +31,25 @@
     "oxlint": "^1.71.0",
     "vite": "^8.1.1"
   },
-
   "build": {
     "appId": "com.quickdrop.app",
     "productName": "QuickDrop",
-
     "directories": {
       "output": "release"
     },
-
     "files": [
       "dist/**/*",
       "electron.js",
       "preload.cjs",
       "package.json"
     ],
-
     "extraResources": [
       {
         "from": "server",
         "to": "server",
         "filter": [
-          "**/*"
+          "**/*",
+          "!node_modules/**"
         ]
       },
       {
@@ -63,16 +57,14 @@
         "to": "server/node_modules"
       }
     ],
-
     "asar": true,
-
     "mac": {
       "target": [
         "dmg",
         "zip"
       ],
-      "category": "public.app-category.utilities",
-      "icon": "QuickDrop.icns"
-    }
+      "category": "public.app-category.utilities"
+    },
+    "icon": "build/icon.icns"
   }
 }

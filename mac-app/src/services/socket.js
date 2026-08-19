@@ -1,10 +1,16 @@
 import { io } from "socket.io-client";
 
 const SERVER_URL =
-  "http://10.100.53.147:3000";
+  "http://10.12.101.147:3000";
 
 const socket = io(SERVER_URL, {
   transports: ["websocket", "polling"],
+
+  // Tell QuickDrop server this socket belongs to Mac/Electron
+  auth: {
+    deviceType: "mac",
+  },
+
   reconnection: true,
   reconnectionAttempts: Infinity,
   reconnectionDelay: 1000,
