@@ -1,7 +1,7 @@
 import { io } from "socket.io-client";
 
 const SERVER_URL =
-  "http://10.12.101.147:3000";
+  "http://10.12.101.71:3000";
 
 const socket = io(SERVER_URL, {
   transports: ["websocket", "polling"],
