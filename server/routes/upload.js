@@ -160,32 +160,43 @@ router.post(
             // SOCKET NOTIFICATION
             // ========================================
 
-            const io =
-                getIO();
+            const io = getIO();
 
             if (io) {
 
-                io.emit(
-                    "incoming-file",
-                    {
+                const { getDevices } = require("../socket");
+                const devices = getDevices();
 
-                        fileName:
-                            req.file.originalname,
+                console.log("📡 Connected devices:", devices);
 
-                        fileSize:
-                            req.file.size,
+                // Android → Mac
+                // Sirf Mac ko incoming-file bhejo
+                if (devices.mac) {
 
-                        savedName:
-                            req.file.filename,
+                    io.to(devices.mac).emit(
+                        "incoming-file",
+                        {
+                            fileName: req.file.originalname,
+                            fileSize: req.file.size,
+                            savedName: req.file.filename,
+                            savedPath: req.file.path,
+                            location: "QuickDrop/uploads",
+                            direction: "Received"
+                        }
+                    );
 
-                        savedPath:
-                            req.file.path,
+                    console.log(
+                        "📤 Android → Mac event sent:",
+                        devices.mac
+                    );
 
-                        location:
-                            "QuickDrop/uploads"
+                } else {
 
-                    }
-                );
+                    console.log(
+                        "⚠️ Mac socket connected nahi hai."
+                    );
+
+                }
 
             }
 

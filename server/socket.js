@@ -1,49 +1,103 @@
-import { io } from "socket.io-client";
+let io = null;
 
-// Mac Electron apne local QuickDrop server se connect karega
-const SERVER_URL = "http://localhost:3000";
+const devices = {
+    mac: null,
+    android: null
+};
 
-const socket = io(SERVER_URL, {
-  transports: ["websocket", "polling"],
-  reconnection: true,
-  reconnectionAttempts: Infinity,
-  reconnectionDelay: 1000,
-});
+function setIO(socketIO) {
+    io = socketIO;
 
-socket.on("connect", () => {
-  console.log("🟢 Electron connected:", socket.id);
-});
+    io.on("connection", (socket) => {
+        const deviceType = socket.handshake.auth?.deviceType;
 
-socket.on("connect_error", (error) => {
-  console.error("❌ Socket Error:", error.message);
-});
+        console.log(
+            "✅ Socket Connected:",
+            socket.id,
+            "Device:",
+            deviceType || "unknown"
+        );
 
-socket.on("disconnect", (reason) => {
-  console.log("🔴 Disconnected:", reason);
-});
+        if (deviceType === "mac") {
+            devices.mac = socket.id;
 
-// Android → Mac
-socket.on("incoming-file", async (file) => {
-  console.log("📥 FILE RECEIVED:", file);
+            console.log("💻 Mac connected");
 
-  try {
-    // Mac khud localhost server se file download karega
-    const fileUrl =
-      `http://localhost:3000/uploads/${file.savedName}`;
+            socket.emit("device-status", {
+                connected: devices.android !== null,
+                message:
+                    devices.android !== null
+                        ? "🟢 Android Connected"
+                        : "⏳ Waiting for Android Device..."
+            });
 
-    console.log("⬇️ Download URL:", fileUrl);
+            if (devices.android) {
+                io.to(devices.android).emit("device-status", {
+                    connected: true,
+                    message: "🟢 Mac Connected"
+                });
+            }
+        }
 
-    const result =
-      await window.quickDrop.saveFileToDownloads({
-        fileUrl,
-        fileName: file.fileName,
-      });
+        if (deviceType === "android") {
+            devices.android = socket.id;
 
-    console.log("✅ Save Result:", result);
+            console.log("📱 Android connected");
 
-  } catch (err) {
-    console.error("❌ Save Failed:", err);
-  }
-});
+            io.emit("device-status", {
+                connected: true,
+                message: "🟢 Android Connected"
+            });
+        }
 
-export default socket;
+        socket.on("disconnect", (reason) => {
+            console.log(
+                "❌ Device Disconnected:",
+                socket.id,
+                "Device:",
+                deviceType,
+                "Reason:",
+                reason
+            );
+
+            if (deviceType === "mac" && devices.mac === socket.id) {
+                devices.mac = null;
+
+                if (io) {
+                    io.emit("device-status", {
+                        connected: false,
+                        message: "💻 Mac Disconnected"
+                    });
+                }
+            }
+
+            if (
+                deviceType === "android" &&
+                devices.android === socket.id
+            ) {
+                devices.android = null;
+
+                if (io) {
+                    io.emit("device-status", {
+                        connected: false,
+                        message: "📱 Android Disconnected"
+                    });
+                }
+            }
+        });
+    });
+}
+
+function getIO() {
+    return io;
+}
+
+function getDevices() {
+    return devices;
+}
+
+module.exports = {
+    setIO,
+    getIO,
+    getDevices
+};

@@ -45,31 +45,25 @@ export default function Home() {
         );
 
         const handleIncomingFile = (file) => {
-
             console.log(
                 "📥 Android → Mac:",
                 file
             );
 
             addHistory({
-
+                transferId: file?.transferId,
                 name:
-                    file.fileName ||
-                    file.originalName ||
+                    file?.fileName ||
+                    file?.originalName ||
+                    file?.name ||
                     "Unknown File",
-
                 size:
-                    file.fileSize ||
-                    file.size ||
+                    file?.fileSize ||
+                    file?.size ||
                     0,
-
-                direction:
-                    "Received",
-
+                direction: "Received",
             });
-
         };
-
         socket.on(
             "incoming-file",
             handleIncomingFile

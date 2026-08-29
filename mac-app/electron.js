@@ -208,11 +208,12 @@ function stopServer() {
 app.whenReady().then(() => {
   console.log("🚀 QuickDrop Electron Started");
 
-  // First create the window.
-  createWindow();
-
-  // Then start the server.
   startServer();
+
+  // Create the Mac UI only.
+  // QuickDrop main server is started separately from:
+  // ~/Desktop/QuickDrop/server
+  createWindow();
 
   app.on(
     "activate",

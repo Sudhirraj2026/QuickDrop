@@ -40,24 +40,33 @@ if (!fs.existsSync(uploadFolder)) {
 
 function getLocalIP() {
 
-    const interfaces =
-        os.networkInterfaces();
+    const interfaces = os.networkInterfaces();
 
-    for (
-        const name of Object.keys(interfaces)
-    ) {
+    // Prefer the main network interface (en0)
+    // because this is normally the Mac's Wi-Fi/Ethernet network.
+    const preferred = interfaces.en0 || [];
 
-        for (
-            const net of interfaces[name] || []
+    for (const net of preferred) {
+
+        if (
+            net.family === "IPv4" &&
+            !net.internal
         ) {
+            return net.address;
+        }
+
+    }
+
+    // Fallback: search all interfaces
+    for (const name of Object.keys(interfaces)) {
+
+        for (const net of interfaces[name] || []) {
 
             if (
                 net.family === "IPv4" &&
                 !net.internal
             ) {
-
                 return net.address;
-
             }
 
         }
@@ -70,6 +79,7 @@ function getLocalIP() {
 // ========================================
 // MIDDLEWARE
 // ========================================
+
 
 app.use(cors());
 
@@ -274,62 +284,6 @@ app.get(
                 `http://${ip}:3000`
 
         });
-
-    }
-);
-
-// ========================================
-// SOCKET CONNECTION
-// ========================================
-
-io.on(
-    "connection",
-    (socket) => {
-
-        console.log(
-            "✅ Device Connected:",
-            socket.id
-        );
-
-        io.emit(
-            "device-status",
-            {
-
-                connected:
-                    true,
-
-                message:
-                    "🟢 Android Connected"
-
-            }
-        );
-
-        socket.on(
-            "disconnect",
-            (reason) => {
-
-                console.log(
-                    "❌ Device Disconnected:",
-                    socket.id,
-                    "Reason:",
-                    reason
-                );
-
-                io.emit(
-                    "device-status",
-                    {
-
-                        connected:
-                            false,
-
-                        message:
-                            "🔴 Android Disconnected"
-
-                    }
-                );
-
-            }
-        );
 
     }
 );

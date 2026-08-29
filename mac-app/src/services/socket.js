@@ -1,12 +1,11 @@
 import { io } from "socket.io-client";
 
-const SERVER_URL =
-  "http://10.12.101.71:3000";
+// Current QuickDrop server
+const SERVER_URL = "http://10.126.83.71:3000";
 
 const socket = io(SERVER_URL, {
   transports: ["websocket", "polling"],
 
-  // Tell QuickDrop server this socket belongs to Mac/Electron
   auth: {
     deviceType: "mac",
   },
@@ -17,64 +16,47 @@ const socket = io(SERVER_URL, {
 });
 
 socket.on("connect", () => {
-  console.log(
-    "🟢 Electron connected:",
-    socket.id
-  );
+  console.log("🟢 Electron connected:", socket.id);
 });
 
 socket.on("connect_error", (error) => {
-  console.error(
-    "❌ Socket Error:",
-    error.message
-  );
+  console.error("❌ Socket Error:", error.message);
 });
 
 socket.on("disconnect", (reason) => {
-  console.log(
-    "🔴 Disconnected:",
-    reason
-  );
+  console.log("🔴 Disconnected:", reason);
 });
 
 // Android → Mac
-socket.on(
-  "incoming-file",
-  async (file) => {
+socket.on("incoming-file", async (file) => {
+  console.log("📥 FILE RECEIVED:", file);
 
-    console.log(
-      "📥 FILE RECEIVED:",
-      file
-    );
+  try {
+    const fileUrl =
+      `${SERVER_URL}/uploads/${encodeURIComponent(file.savedName)}`;
 
-    try {
+    console.log("⬇️ Download URL:", fileUrl);
 
-      const fileUrl =
-        `${SERVER_URL}/uploads/${file.savedName}`;
-
-      console.log(
-        "⬇️ Download URL:",
-        fileUrl
-      );
-
-      const result =
-        await window.quickDrop.saveFileToDownloads({
-          fileUrl,
-          fileName: file.fileName
-        });
-
-      console.log(result);
-
-    } catch (err) {
-
+    if (
+      !window.quickDrop ||
+      !window.quickDrop.saveFileToDownloads
+    ) {
       console.error(
-        "❌ Save Failed:",
-        err
+        "❌ saveFileToDownloads is not available from preload."
       );
-
+      return;
     }
 
+    const result =
+      await window.quickDrop.saveFileToDownloads({
+        fileUrl,
+        fileName: file.fileName,
+      });
+
+    console.log("✅ File saved:", result);
+  } catch (error) {
+    console.error("❌ Save Failed:", error);
   }
-);
+});
 
 export default socket;
