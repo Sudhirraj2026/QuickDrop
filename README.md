@@ -6,13 +6,11 @@ QuickDrop is a local device-to-device file transfer application.
 
 ### 🍎 macOS
 
-[⬇️ Download QuickDrop for macOS](https://github.com/Sudhirraj2026/QuickDrop/raw/main/downloads/QuickDrop-1.0.0-arm64.dmg)
 
 **Apple Silicon (M1/M2/M3/M4) — ARM64**
 
 ### 🤖 Android
 
-[⬇️ Download QuickDrop for Android](https://github.com/Sudhirraj2026/QuickDrop/raw/main/downloads/QuickDrop-Android-1.0.0-debug.apk)
 
 **Android APK — Debug Build**
 
